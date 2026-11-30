@@ -185,6 +185,12 @@ header p{margin:8px 0 0; font-size:17px; text-shadow:0 1px 3px rgba(0,0,0,.35);}
 .cwSolWrap{margin:12px 0 0; font-size:14px;}
 .cwSol{display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;}
 .cwSol span{width:32px; height:36px; border:2px solid #e65100; border-radius:6px; display:flex; align-items:center; justify-content:center; font-family:'Courier New',monospace; font-weight:bold; font-size:18px; position:relative; background:#fff; color:#222;}
+.cwSol span .cwSolIn{position:absolute; inset:0; width:100%; height:100%; border:none; background:transparent; text-align:center; font-family:'Courier New',monospace; font-weight:bold; font-size:18px; color:#1f5aa8; padding:6px 0 0; text-transform:uppercase;}
+.cwSol span .cwSolIn:focus{outline:none; background:#e3f2fd; border-radius:4px;}
+.cwSol span.ok{border-color:var(--ok); background:#e8f5e9;} .cwSol span.ok .cwSolIn{color:var(--ok);}
+.cwSolMsg{font-size:13px; color:var(--soft); margin:6px 0 0; min-height:18px;} .cwSolMsg.ok{color:var(--ok); font-weight:bold;}
+/* cwFit: im Vollbild passt das ganze Gitter auf den Bildschirm */
+.wg.cw.full > .cwBoard{width:min(100%, calc((100vh - 150px) * var(--cwr,1))); width:min(100%, calc((100dvh - 150px) * var(--cwr,1))); min-width:0;}
 .cwSol span small{position:absolute; top:0; left:2px; font-size:9px; color:#e65100; font-family:Georgia,serif;}
 .cwClues{display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px; font-size:14px; line-height:1.4;}
 .cwClues h4{margin:0 0 4px; font-size:14px; color:#8a5a1e;}
@@ -398,13 +404,16 @@ header p{margin:8px 0 0; font-size:17px; text-shadow:0 1px 3px rgba(0,0,0,.35);}
 .mmGrid{display:grid; gap:8px; width:100%; max-width:calc(var(--mmc,4) * 120px); margin:0 auto; justify-content:center;}
 .mm.full{display:flex; flex-direction:column; align-items:center;} .mm.full > *{width:100%;} .mm.full .mmGrid{margin:0 auto; max-width:none;}
 .mmBack.img{background:#fff center/cover no-repeat; font-size:0;}
-.mmCard{position:relative; aspect-ratio:3/4; perspective:700px; border:none; padding:0; background:none; cursor:pointer; min-width:0; font-family:inherit;}
+.mmCard{position:relative; aspect-ratio:var(--mmar, 0.75); perspective:700px; border:none; padding:0; background:none; cursor:pointer; min-width:0; font-family:inherit;}
 .mmIn{position:absolute; inset:0; transition:transform .45s; transform-style:preserve-3d;}
 .mmCard.open .mmIn, .mmCard.found .mmIn{transform:rotateY(180deg);}
 .mmFace{position:absolute; inset:0; border-radius:8px; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; align-items:center; justify-content:center; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,.25);}
 .mmBack{background:linear-gradient(135deg,var(--bg2),var(--bg1)); border:2px solid var(--accent2); font-size:clamp(20px,6vw,34px);}
 .mmFront{transform:rotateY(180deg); background:#fff center/cover no-repeat; border:2px solid var(--accent); color:#3b2a14; font-weight:bold; text-align:center; padding:4px; line-height:1.15; overflow-wrap:anywhere;}
-.mmCap{position:absolute; left:0; right:0; bottom:0; background:rgba(255,255,255,.88); font-size:12px; padding:3px 2px;}
+.mmFront.fit, .mmBack.img.fit{background:#fff;}
+.mmFace .mmBlur{position:absolute; inset:-14px; background:var(--img) center/cover no-repeat; filter:blur(10px); opacity:.85;}
+.mmFace .mmPic{position:absolute; inset:0; background:var(--img) center/contain no-repeat;}
+.mmCap{z-index:1; position:absolute; left:0; right:0; bottom:0; background:rgba(255,255,255,.88); font-size:12px; padding:3px 2px;}
 .mmCard.found{cursor:default;}
 .mmCard.found .mmFront{border-color:var(--ok); box-shadow:0 0 0 3px #a5d6a7;}
 .mm.full{position:fixed; inset:0; z-index:70; background:var(--card); margin:0; overflow:auto; padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px));}
@@ -2127,7 +2136,7 @@ function mountCrossword(el, d, onProgress){
   const wordsAt = i => C.words.filter(x=>{ const r=Math.floor(i/W), c=i%W; return x.dir==='h' ? (r===x.r && c>=x.c && c<x.c+x.len) : (c===x.c && r>=x.r && r<x.r+x.len); });
   const cellsOfWord = x => Array.from({length:x.len}, (_,k)=> x.dir==='h' ? x.r*W + x.c + k : (x.r+k)*W + x.c);
   let cur = -1, dir = 'h', clearArmed = false, checkOn = false;
-  let h = `<div class="wg cw">
+  let h = `<div class="wg cw" style="--cwr:${(W/Hh).toFixed(3)}">
     <div class="wgTools">
       <button type="button" class="pill" data-act="check">✔ Prüfen</button>
       <button type="button" class="pill" data-act="clear">Alles löschen</button>
@@ -2142,7 +2151,7 @@ function mountCrossword(el, d, onProgress){
     h += `<div class="cwCell${mi>=0?' mark':''}" data-i="${i}">${numAt[i]?`<span class="num">${numAt[i]}</span>`:''}${mi>=0?`<span class="mk">${mi+1}</span>`:''}<input type="text" maxlength="2" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Kästchen" data-i="${i}"></div>`;
   }
   h += `</div>`;
-  if(C.marks.length) h += `<div class="cwSolWrap"><b>Lösungswort:</b><div class="cwSol">${C.marks.map((m,k)=>`<span data-k="${k}"><small>${k+1}</small></span>`).join('')}</div></div>`;
+  if(C.marks.length) h += `<div class="cwSolWrap"><b>Lösungswort:</b><div class="cwSol">${C.marks.map((m,k)=>`<span data-k="${k}"><small>${k+1}</small><input type="text" class="cwSolIn" maxlength="2" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Lösungswort Buchstabe ${k+1}" data-k="${k}"></span>`).join('')}</div><p class="cwSolMsg" aria-live="polite"></p></div>`;
   const clueList = dd => C.words.filter(x=>x.dir===dd).map(x=>`<li data-num="${x.num}" data-dir="${dd}"><b>${x.num}</b> ${esc(x.clue)} <span class="len">(${x.len})</span></li>`).join('');
   h += `<div class="cwClues"><div><h4>Waagerecht →</h4><ol>${clueList('h')}</ol></div><div><h4>Senkrecht ↓</h4><ol>${clueList('v')}</ol></div></div></div>`;
   el.innerHTML = h;
@@ -2159,11 +2168,44 @@ function mountCrossword(el, d, onProgress){
       cell.classList.toggle('err', checkOn && !!vals[i] && vals[i] !== C.rows[Math.floor(i/W)][i%W]);
     });
     el.querySelectorAll('.cwClues li').forEach(li=> li.classList.toggle('act', !!act && +li.dataset.num===act.num && li.dataset.dir===act.dir));
-    el.querySelectorAll('.cwSol span').forEach(s=>{ const m = C.marks[+s.dataset.k]; s.childNodes[1]?.remove(); s.append(vals[m[0]*W+m[1]] || ''); });
     const done = solved();
-    if(done) msg.textContent = C.marks.length ? '🎉 Kreuzworträtsel gelöst! Das Lösungswort steht jetzt unter dem Gitter.' : '🎉 Kreuzworträtsel gelöst!';
+    if(done) msg.textContent = C.marks.length ? '🎉 Kreuzworträtsel gelöst! Übertrage jetzt die Buchstaben aus den Kreisen (1, 2, 3 …) in die Kästchen für das Lösungswort.' : '🎉 Kreuzworträtsel gelöst!';
     if(onProgress) onProgress(done);
   };
+  /* cwSolIn: Lösungswort selbst eintragen, wie auf Papier */
+  (()=>{
+    const solIns = [...el.querySelectorAll('.cwSolIn')]; if(!solIns.length) return;
+    const sKey = 'advent_cs_' + YEAR + '_' + d.day, sMsg = el.querySelector('.cwSolMsg');
+    const target = (C.sol ? String(C.sol) : C.marks.map(m=> C.rows[m[0]][m[1]]).join('')).toUpperCase();
+    const nrm = t => String(t||'').toUpperCase().replace(/Ä/g,'A').replace(/Ö/g,'O').replace(/Ü/g,'U').replace(/ß/g,'S');
+    let sv = lsGetJSON(sKey, []); if(!Array.isArray(sv)) sv = [];
+    solIns.forEach((inp,k)=> inp.value = sv[k] || '');
+    const evalSol = ()=>{
+      const w = solIns.map(i=> i.value).join(''), full = solIns.every(i=> i.value);
+      const ok = full && nrm(w) === nrm(target).slice(0, solIns.length);
+      solIns.forEach(i=> i.parentNode.classList.toggle('ok', ok));
+      sMsg.textContent = !full ? '' : ok ? '✓ Das Lösungswort stimmt!' : 'Das Lösungswort stimmt noch nicht. Schau noch einmal in die Kreise.';
+      sMsg.classList.toggle('ok', ok);
+      const ans = document.getElementById('answerInput');
+      if(ok && ans && !ans.value) ans.value = w;
+    };
+    window.__cwSolReset = ()=>{ sv = []; solIns.forEach(i=> i.value = ''); lsSetJSON(sKey, sv); evalSol(); };
+    solIns.forEach((inp,k)=>{
+      inp.addEventListener('focus', ()=> setTimeout(()=>{ try{ inp.select(); }catch(e){} }, 0));
+      inp.addEventListener('input', ()=>{
+        const ch = String(inp.value||'').toUpperCase().replace(/[^A-ZÄÖÜ0-9]/g,'').slice(-1);
+        inp.value = ch; sv[k] = ch; lsSetJSON(sKey, sv);
+        if(ch && solIns[k+1]) solIns[k+1].focus();
+        evalSol();
+      });
+      inp.addEventListener('keydown', e=>{
+        if(e.key === 'Backspace' && !inp.value && solIns[k-1]){ solIns[k-1].value = ''; sv[k-1] = ''; lsSetJSON(sKey, sv); solIns[k-1].focus(); evalSol(); e.preventDefault(); }
+        else if(e.key === 'ArrowLeft' && solIns[k-1]){ solIns[k-1].focus(); e.preventDefault(); }
+        else if(e.key === 'ArrowRight' && solIns[k+1]){ solIns[k+1].focus(); e.preventDefault(); }
+      });
+    });
+    evalSol();
+  })();
   const fit = ()=>{ const cs = board.clientWidth / W; board.style.setProperty('--cwf', Math.max(14, Math.min(26, cs*0.55)) + 'px'); };
   try{ new ResizeObserver(fit).observe(board); }catch(e){ window.addEventListener('resize', fit); }
   fit();
@@ -2220,7 +2262,7 @@ function mountCrossword(el, d, onProgress){
     } else if(act === 'clear'){
       if(!clearArmed){ clearArmed = true; b.textContent = 'Wirklich? Zum Bestätigen nochmal drücken'; return; }
       clearArmed = false; b.textContent = 'Alles löschen';
-      vals = new Array(W*Hh).fill(''); Object.values(inputs).forEach(inp=> inp.value = ''); lsSetJSON(key, vals); checkOn = false; draw();
+      vals = new Array(W*Hh).fill(''); Object.values(inputs).forEach(inp=> inp.value = ''); lsSetJSON(key, vals); checkOn = false; if(window.__cwSolReset) window.__cwSolReset(); draw();
     } else if(act === 'full'){
       const on = box.classList.toggle('full');
       b.textContent = on ? '🔍 Verkleinern' : '🔍 Vergrößern';
@@ -2689,11 +2731,24 @@ function mmCards(M){
   (M.pairs||[]).forEach((p,i)=>{ const twin = !!(p.b && (p.b.t || p.b.img)); cards.push({p:i, s:'a'}, {p:i, s: twin ? 'b' : 'a'}); });
   return cards;
 }
+/* mmFitAr: Kartenform richtet sich nach den Bildern, nichts wird abgeschnitten */
+const MM_AR = new Map(); let mmCardAr = 0.75;
+function mmFitAr(src){ const r = MM_AR.get(src); return !!r && Math.abs(r - mmCardAr) / mmCardAr > 0.04; }
+function mmMeasure(srcs){ return Promise.all(srcs.filter(x=> x && !MM_AR.has(x)).map(src=> new Promise(res=>{ const im = new Image(); im.onload = ()=>{ MM_AR.set(src, im.naturalWidth / im.naturalHeight || 0.75); res(); }; im.onerror = ()=> res(); im.src = src; }))); }
+function mmPickAr(srcs){
+  const rs = srcs.map(x=> MM_AR.get(x)).filter(Boolean); if(!rs.length) return 0.75;
+  const cls = r => r < 0.88 ? 'p' : r > 1.14 ? 'l' : 'q', cnt = {};
+  rs.forEach(r=> cnt[cls(r)] = (cnt[cls(r)]||0) + 1);
+  const best = Object.keys(cnt).sort((a,b)=> cnt[b] - cnt[a])[0], grp = rs.filter(r=> cls(r) === best).sort((a,b)=>a-b);
+  return Math.min(1.6, Math.max(0.56, grp[Math.floor(grp.length/2)]));
+}
 function mmFaceHtml(c){
   c = c || {};
   const t = String(c.t||'').trim(), L = t.length;
   const fs = L <= 4 ? 22 : L <= 8 ? 17 : L <= 14 ? 14 : 12;
-  if(c.img) return `<div class="mmFace mmFront" style="background-image:url('${c.img}')">${t ? `<span class="mmCap">${esc(t)}</span>` : ''}</div>`;
+  if(c.img){ const fit = typeof mmFitAr === 'function' && mmFitAr(c.img);
+    return fit ? `<div class="mmFace mmFront fit" style="--img:url('${c.img}')"><span class="mmBlur"></span><span class="mmPic"></span>${t ? `<span class="mmCap">${esc(t)}</span>` : ''}</div>`
+               : `<div class="mmFace mmFront" style="background-image:url('${c.img}')">${t ? `<span class="mmCap">${esc(t)}</span>` : ''}</div>`; }
   return `<div class="mmFace mmFront"><span style="font-size:${fs}px">${esc(t)}</span></div>`;
 }
 function mmCols(n){ for(const c of [4,5,6,3]){ if(n % c === 0 && n / c <= c + 2 && n / c >= 2) return c; } for(const c of [4,5,6,3]){ if(n % c === 0) return c; } return n <= 12 ? 4 : n <= 20 ? 5 : 6; }
@@ -2712,10 +2767,10 @@ function mountMemory(el, d, onSolved){
     const fin = done();
     el.innerHTML = `<div class="mm${full?' full':''}">
       <div class="wgTools"><span class="mmStat">Paare: <b>${st.found.length}/${P}</b> · Züge: <b>${st.moves}</b></span><button type="button" class="pill zoomBtn" data-act="full">${full ? '🔍 Verkleinern' : '🔍 Vergrößern'}</button></div>
-      <div class="mmGrid" style="grid-template-columns:repeat(${cols},1fr); --mmc:${cols}; --mmw:${(cols/rows*0.75).toFixed(3)}">${st.order.map((ci,pos)=>{
+      <div class="mmGrid" style="grid-template-columns:repeat(${cols},1fr); --mmc:${cols}; --mmar:${mmCardAr.toFixed(3)}; --mmw:${(cols/rows*mmCardAr).toFixed(3)}">${st.order.map((ci,pos)=>{
         const c = cards[ci], f = st.found.includes(c.p), o = open.includes(pos);
         const face = M.pairs[c.p][c.s];
-        return `<button type="button" class="mmCard${f?' found':''}${o?' open':''}" data-pos="${pos}" aria-label="${f||o ? 'Karte: ' + esc(face.t||'Bild') : 'Verdeckte Karte'}"><div class="mmIn"><div class="mmFace mmBack${M.backImg?' img':''}"${M.backImg?` style="background-image:url('${M.backImg}')"`:''}>${M.backImg ? '' : esc(M.back || '🎄')}</div>${mmFaceHtml(face)}</div></button>`;
+        return `<button type="button" class="mmCard${f?' found':''}${o?' open':''}" data-pos="${pos}" aria-label="${f||o ? 'Karte: ' + esc(face.t||'Bild') : 'Verdeckte Karte'}"><div class="mmIn"><div class="mmFace mmBack${M.backImg?' img':''}${M.backImg && mmFitAr(M.backImg)?' fit':''}"${M.backImg?` style="background-image:url('${M.backImg}'); --img:url('${M.backImg}')"`:''}>${M.backImg ? (mmFitAr(M.backImg) ? '<span class="mmBlur"></span><span class="mmPic"></span>' : '') : esc(M.back || '🎄')}</div>${mmFaceHtml(face)}</div></button>`;
       }).join('')}</div>
       <p class="wgMsg">${fin ? `🎉 Alle Paare gefunden – in ${st.moves} Zügen!` : 'Tippe zwei Karten an. Passen sie zusammen, bleiben sie offen. Sonst werden sie wieder umgedreht – merk dir, wo was liegt!'}</p>
       <div class="wgTools"><button type="button" class="pill" data-act="new">${fin ? '🔁 Nochmal spielen' : '🔀 Neu mischen'}</button></div></div>`;
@@ -2743,7 +2798,10 @@ function mountMemory(el, d, onSolved){
       setTimeout(()=>{ open.forEach(q=> setCard(q, 'open', false)); open = []; busy = false; }, 1100);
     }
   };
+  const frontSrcs = (M.pairs||[]).flatMap(p=> [p.a && p.a.img, p.b && p.b.img]).filter(Boolean);
+  mmCardAr = frontSrcs.every(x=> MM_AR.has(x)) ? mmPickAr(frontSrcs) : 0.75;
   draw();
+  mmMeasure([...frontSrcs, M.backImg]).then(()=>{ const ar = mmPickAr(frontSrcs); if(Math.abs(ar - mmCardAr) > 0.001 || frontSrcs.concat(M.backImg||[]).some(mmFitAr)){ mmCardAr = ar; draw(); } });
   if(done()) onSolved();
 }
 
@@ -3459,7 +3517,7 @@ function openEditForm(idx){
           <label for="cw_words">Wörter und Fragen (eine Zeile pro Wort: WORT = Frage)</label>
           <textarea id="cw_words" class="mono" style="min-height:130px" placeholder="STOLLEN = Weihnachtsgebäck mit Rosinen&#10;KERZE = Brennt am Adventskranz&#10;SCHNEE = Fällt im Winter vom Himmel&#10;RENTIER = Zieht den Schlitten"></textarea>
           <label for="cw_sol">Lösungswort (aus markierten Kästchen)</label>
-          <input type="text" id="cw_sol" placeholder="z. B. STERN">
+          <input type="text" id="cw_sol" data-x="cwSolPrefill" value="${esc(d.crossword?.sol||'')}" placeholder="z. B. STERN">
           <p class="hint">ⓘ Jeder Buchstabe des Lösungsworts muss irgendwo in deinen Wörtern vorkommen. Umlaute werden zu AE, OE, UE.</p>
           <div class="actions"><button type="button" class="pill" id="cw_make">Kreuzworträtsel erzeugen</button><button type="button" class="pill primary" id="cw_add" disabled>Ins Türchen übernehmen</button></div>
           <div id="cw_preview"></div>
@@ -3825,7 +3883,7 @@ function openEditForm(idx){
     $('cw_preview').innerHTML = crosswordPreviewHtml(res);
     $('cw_add').disabled = false;
     msg.textContent = (res.failed.length ? `Nicht untergebracht: ${res.failed.join(', ')}. Nochmal erzeugen oder Wörter ändern. ` : `Alle ${res.words.length} Wörter untergebracht. `)
-      + (sol ? `Lösungswort: ${sol}.` : 'Ohne Lösungswort: Die Antwort ist dann „gelöst“, sobald alles stimmt.');
+      + (sol ? `Lösungswort: ${sol}.` : '⚠️ Ohne Lösungswort: Es werden keine Kästchen markiert. Wenn du eins möchtest, trag es oben bei „Lösungswort“ ein und erzeuge das Rätsel nochmal.');
   });
   $('cw_add').addEventListener('click', ()=>{
     if(!cwResult) return;
