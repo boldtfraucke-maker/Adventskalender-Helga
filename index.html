@@ -1754,7 +1754,7 @@ function openDoor(d){
         drawSolution(); drawClue(); render();
         if(type === 'whoami') mountWhoAmI(document.getElementById('xMount'), d);
       } else {
-        fb.innerHTML = rw ? '<span style="font-size:30px; vertical-align:middle">👎</span> Leider falsch. Versuch es nochmal!' : 'Leider nicht. Versuch es nochmal oder hol dir einen Tipp.'; fb.className='feedback bad';
+        fb.innerHTML = rw ? '<span style="font-size:30px; vertical-align:middle">👎</span> Leider falsch. Versuch es nochmal!' : (hints.length ? 'Leider nicht. Versuch es nochmal oder hol dir einen Tipp.' : 'Leider nicht. Versuch es nochmal.') /* tippsAlle */; fb.className='feedback bad';
       }
     });
   }
@@ -3407,21 +3407,21 @@ const TYPE_FIELDS = {
   search:    ['intro','imgs','hints','answer','solution','clue'],
   wordgrid:  ['intro','wg','lock','hints','answer','clue'],
   cipher:    ['intro','gs','code','codeHelp','imgs','hints','answer','solution','clue'],
-  sudoku:    ['intro','sd','lock','answer','clue'],
-  crossword: ['intro','cw','lock','answer','clue'],
+  sudoku:    ['intro','sd','lock','hints','answer','clue'],
+  crossword: ['intro','cw','lock','hints','answer','clue'],
   quiz:      ['intro','qz','imgs','clue'],
-  lettersudoku:['intro','sd','lock','answer','clue'],
+  lettersudoku:['intro','sd','lock','hints','answer','clue'],
   rebus:     ['intro','imgs','code','hints','answer','solution','clue'],
   anagram:   ['intro','an','clue'],
   hangman:   ['intro','hm','clue'],
   cloze:     ['intro','cz','clue'],
-  whoami:    ['intro','wa','imgs','answer','solution','clue'],
+  whoami:    ['intro','wa','imgs','hints','answer','solution','clue'],
   match:     ['intro','mt','clue'],
   lock:      ['intro','lk','imgs','code','hints','clue'],
-  maze:      ['intro','mz','lock','answer','clue'],
-  puzzle:    ['intro','pz','answer','clue'],
+  maze:      ['intro','mz','lock','hints','answer','clue'],
+  puzzle:    ['intro','pz','hints','answer','clue'],
   diff:      ['intro','df','clue'],
-  memory:    ['intro','mm','answer','clue']
+  memory:    ['intro','mm','hints','answer','clue']
 };
 function doorType(d){
   if(d.type) return d.type;
@@ -3693,7 +3693,8 @@ function openEditForm(idx){
       </div>
 
       <div class="fsec" data-f="hints">
-        <label>Tipps (werden nacheinander aufgedeckt)</label>
+        <label>Tipps (optional, werden nacheinander aufgedeckt)</label>
+        <p class="hint">ⓘ Leer lassen, wenn es keine Tipps geben soll. Dann erscheint im Türchen auch nichts dazu.</p>
         <div class="hintInputs">
           <input type="text" id="f_h1" value="${esc(H[0]||'')}" placeholder="Tipp 1 (kleiner Schubs)">
           <input type="text" id="f_h2" value="${esc(H[1]||'')}" placeholder="Tipp 2 (deutlicher)">
