@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style></head><body>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style><style data-glasp-print="rule">@media print{[data-glasp-print="hide"]{display:none !important}}</style></head><body>
 <title>Adventskalender</title>
 <style id="appStyle">
 /* Layout: Türchen-Raster auf Tannengrün, Inhalte in hellen Karten; Rätsel-Werkzeuge im Karten-Stil */
@@ -106,7 +106,9 @@ header p{margin:8px 0 0; font-size:17px; text-shadow:0 1px 3px rgba(0,0,0,.35);}
 .wgTools .zoomBtn{margin-left:auto; background:var(--bg2); border-color:var(--bg2); color:#fff; font-weight:bold;}
 /* zoomCenter: im Vollbild steht der Knopf mittig direkt über dem Rätsel */
 .full .wgTools{justify-content:center; align-items:center;}
-.full .wgTools .zoomBtn{margin-left:0; padding:8px 18px; font-size:15px;}
+.full .wgTools .zoomBtn{margin-left:0; padding:6px 12px; font-size:13px;}
+/* uxFix4: Knopfleiste im Vollbild darf die ganze Breite nutzen */
+.wg.full > .wgTools{width:100%; max-width:1000px;}
 .wgTools .pill.on{background:var(--accent2); border-color:var(--accent2); color:#1a2e1f; font-weight:bold;}
 .wgBoard{position:relative; width:100%; max-width:100%; aspect-ratio:1/1; margin:0 auto; touch-action:none; user-select:none; -webkit-user-select:none; background:#fff; border:2px solid #8a7a5a; border-radius:6px; overflow:hidden; cursor:crosshair;}
 .wgCells{position:absolute; inset:0; display:grid;}
@@ -190,7 +192,20 @@ header p{margin:8px 0 0; font-size:17px; text-shadow:0 1px 3px rgba(0,0,0,.35);}
 .cwSol span.ok{border-color:var(--ok); background:#e8f5e9;} .cwSol span.ok .cwSolIn{color:var(--ok);}
 .cwSolMsg{font-size:13px; color:var(--soft); margin:6px 0 0; min-height:18px;} .cwSolMsg.ok{color:var(--ok); font-weight:bold;}
 /* cwFit: im Vollbild passt das ganze Gitter auf den Bildschirm */
-.wg.cw.full > .cwBoard{width:min(100%, calc((100vh - 150px) * var(--cwr,1))); width:min(100%, calc((100dvh - 150px) * var(--cwr,1))); min-width:0;}
+/* uxFix3: im Vollbild nichts zusammendrücken, Gitter passt unter Knöpfe und Hinweis */
+.wg.full > *{flex-shrink:0;}
+.wg.cw.full > .cwBoard{width:min(100%, calc((100vh - 235px) * var(--cwr,1))); width:min(100%, calc((100dvh - 235px) * var(--cwr,1))); min-width:0;}
+/* cwCur: aktuelle Frage über dem Gitter, Pfeil-Knopf */
+.cwCur{position:sticky; top:0; z-index:4; background:var(--card,#fffaf0); color:var(--soft); font-size:13px; line-height:1.35; padding:6px 10px; margin:0 0 8px; border-radius:8px; border:1px solid #e3d6b8; min-height:20px;}
+.cwCur.on{background:#e3f2fd; border-color:#90caf9; color:#1a2e44;}
+.cwCur .len{color:var(--soft); font-size:12px;}
+.wg.full > .cwCur{width:100%; max-width:1000px;}
+/* cwHint: Glühbirne mit Hinweis beim Darüberfahren oder Antippen */
+.cwHint{position:relative; display:inline-flex; align-items:center; font-size:13px; color:#8a5a1e; padding:6px 10px; border-radius:16px; background:#fff8e1; border:1px solid #f2d48a; cursor:help; outline:none;}
+.cwHint .cwTip{display:none; position:absolute; top:calc(100% + 6px); right:0; width:min(320px, 80vw); background:#3b2a14; color:#fff6e6; font-size:13px; line-height:1.45; padding:10px 12px; border-radius:10px; box-shadow:0 4px 14px rgba(0,0,0,.3); z-index:30; text-align:left; font-weight:normal;}
+.cwHint:hover .cwTip, .cwHint:focus .cwTip, .cwHint:focus-within .cwTip{display:block;}
+.cwJumpWrap{display:none;}
+.cwJump{position:absolute; right:0; bottom:0; width:42px; height:42px; border-radius:50%; border:none; background:var(--bg2,#2f6b4f); color:#fff; font-size:20px; font-weight:bold; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.3); pointer-events:auto; display:flex; align-items:center; justify-content:center;}
 .cwSol span small{position:absolute; top:0; left:2px; font-size:9px; color:#e65100; font-family:Georgia,serif;}
 .cwClues{display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px; font-size:14px; line-height:1.4;}
 .cwClues h4{margin:0 0 4px; font-size:14px; color:#8a5a1e;}
@@ -489,7 +504,7 @@ details.tool canvas{width:100%; height:auto; border:1px solid #ddd; border-radiu
 .sd.full:not(.sam) > *:not(.sdScroll){width:min(100%, calc(100vh - 190px)); width:min(100%, calc(100dvh - 190px)); margin-left:auto; margin-right:auto;}
 .sd.full:not(.sam) .wgMsg{margin:4px auto 0 !important;}
 .ansJump{display:none;}
-.full .ansJump{display:inline-flex; align-items:center; padding:8px 18px; font-size:15px; background:var(--accent2); color:#1a2e1f; border-color:var(--accent2); font-weight:bold;}
+.full .ansJump{display:inline-flex; align-items:center; padding:6px 12px; font-size:13px; background:var(--accent2); color:#1a2e1f; border-color:var(--accent2); font-weight:bold;}
 .full .ansJump.ready{animation:ansPulse 1.2s ease-in-out infinite;}
 @keyframes ansPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,185,92,.9);} 50%{box-shadow:0 0 0 8px rgba(232,185,92,0);}}
 .lbHint{color:#bbb; font-size:12px; text-align:center; padding:0 16px;}
@@ -2141,8 +2156,10 @@ function mountCrossword(el, d, onProgress){
       <button type="button" class="pill" data-act="check">✔ Prüfen</button>
       <button type="button" class="pill" data-act="clear">Alles löschen</button>
       <button type="button" class="pill zoomBtn" data-act="full">🔍 Vergrößern</button>
+      <span class="cwHint" tabindex="0" role="button" aria-label="Wichtiger Hinweis">💡 Wichtiger Hinweis<span class="cwTip">Tippe auf eine Frage, dann springst du zum passenden Wort und kannst gleich losschreiben. Du kannst auch direkt ein Kästchen antippen. Wo sich zwei Wörter kreuzen, tippst du das Kästchen noch einmal an, um zwischen waagerecht und senkrecht zu wechseln.</span></span>
     </div>
-    <p class="wgMsg">Kästchen anklicken oder antippen und Buchstaben eintippen. Nochmal auf dasselbe Kästchen: Richtung wechseln (waagerecht / senkrecht).</p>
+    <p class="wgMsg"></p>
+    <div class="cwCur" aria-live="polite">Tippe auf ein Kästchen oder eine Frage.</div>
     <div class="cwBoard" style="grid-template-columns:repeat(${W},1fr)">`;
   for(let r=0;r<Hh;r++) for(let c=0;c<W;c++){
     const i = r*W+c;
@@ -2168,6 +2185,9 @@ function mountCrossword(el, d, onProgress){
       cell.classList.toggle('err', checkOn && !!vals[i] && vals[i] !== C.rows[Math.floor(i/W)][i%W]);
     });
     el.querySelectorAll('.cwClues li').forEach(li=> li.classList.toggle('act', !!act && +li.dataset.num===act.num && li.dataset.dir===act.dir));
+    const cq = el.querySelector('.cwCur');
+    if(cq) cq.innerHTML = act ? `<b>${act.num} ${act.dir==='h' ? 'waagerecht' : 'senkrecht'}:</b> ${esc(act.clue)} <span class="len">(${act.len})</span>` : 'Tippe auf ein Kästchen oder eine Frage.';
+    cq && cq.classList.toggle('on', !!act);
     const done = solved();
     if(done) msg.textContent = C.marks.length ? '🎉 Kreuzworträtsel gelöst! Übertrage jetzt die Buchstaben aus den Kreisen (1, 2, 3 …) in die Kästchen für das Lösungswort.' : '🎉 Kreuzworträtsel gelöst!';
     if(onProgress) onProgress(done);
@@ -2206,6 +2226,14 @@ function mountCrossword(el, d, onProgress){
     });
     evalSol();
   })();
+  /* cwHint: Hinweis-Blase bleibt immer im Bild */
+  (()=>{ const hn = el.querySelector('.cwHint'); if(!hn) return; const tip = hn.querySelector('.cwTip');
+    const place = ()=>{ const area = (hn.closest('.full') || hn.closest('.modal') || document.body).getBoundingClientRect();
+      const lo = Math.max(8, area.left + 10), hi = Math.min(innerWidth - 8, area.right - 10);
+      tip.style.display = 'block'; tip.style.right = 'auto'; tip.style.width = Math.min(320, hi - lo) + 'px';
+      const tw = tip.offsetWidth, hr = hn.getBoundingClientRect();
+      const L = Math.max(lo, Math.min(hi - tw, hr.left + hr.width/2 - tw/2)); tip.style.left = (L - hr.left) + 'px'; tip.style.display = ''; };
+    ['mouseenter','focus','touchstart'].forEach(ev=> hn.addEventListener(ev, place, {passive:true})); })();
   const fit = ()=>{ const cs = board.clientWidth / W; board.style.setProperty('--cwf', Math.max(14, Math.min(26, cs*0.55)) + 'px'); };
   try{ new ResizeObserver(fit).observe(board); }catch(e){ window.addEventListener('resize', fit); }
   fit();
@@ -2251,6 +2279,10 @@ function mountCrossword(el, d, onProgress){
   el.querySelectorAll('.cwClues li').forEach(li=> li.addEventListener('click', ()=>{
     const x = C.words.find(w=>w.num===+li.dataset.num && w.dir===li.dataset.dir);
     dir = x.dir; cur = x.r*W + x.c; focusCell(cur); draw();
+    const c0 = inputs[cur] && inputs[cur].closest('.cwCell'), cl = inputs[x.dir==='h' ? cur + x.len - 1 : cur + (x.len-1)*W]?.closest('.cwCell');
+    if(c0){ const r0 = c0.getBoundingClientRect(), r1 = (cl||c0).getBoundingClientRect(); const mid = (r0.top + r1.bottom) / 2;
+      const sc = box.classList.contains('full') ? box : box.closest('.modal');
+      if(sc) sc.scrollBy({ top: mid - innerHeight/2, behavior:'smooth' }); else c0.scrollIntoView({block:'center', behavior:'smooth'}); }
   }));
   el.querySelectorAll('[data-act]').forEach(b=> b.addEventListener('click', ()=>{
     const act = b.dataset.act;
@@ -4580,4 +4612,4 @@ render();
 loadLocalDraft();
 </script>
 
-</body><div class="glasp-extension" data-glasp-print="hide" dir="ltr" id="glasp-web-summary-button" style="text-align: start; display: block; width: unset; margin: unset; padding: unset; border: unset; border-radius: unset; outline: unset; background-color: unset; box-shadow: unset; position: fixed; bottom: 16px; right: 16px; z-index: 9999;"><div class="glasp-extension" style="font-family: inherit;"></div></div></html>
+</body></html>
