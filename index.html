@@ -641,6 +641,7 @@ const openedKey = 'advent_opened_' + YEAR;
 const solvedKey = 'advent_solved_' + YEAR;
 const revealedKey = 'advent_revealed_' + YEAR;
 const hintKey = 'advent_hints_' + YEAR;
+const wrongKey = 'advent_wrong_' + YEAR;
 function lsList(k){ try{ return JSON.parse(localStorage.getItem(k)||"[]"); }catch(e){ return []; } }
 function lsAdd(k,v){ try{ const a=lsList(k); if(!a.includes(v)){ a.push(v); localStorage.setItem(k, JSON.stringify(a)); } }catch(e){} }
 const memHints = {};
@@ -1440,7 +1441,7 @@ function buildToolbar(){
   document.getElementById('resetBtn').addEventListener('click', ()=>{
     const b = document.getElementById('resetBtn');
     if(!resetArmed){ resetArmed = true; b.textContent = 'Wirklich? Zum Bestätigen nochmal drücken'; return; }
-    [openedKey, solvedKey, revealedKey, hintKey, bwKey, awKeySeen, awKeyCert, celKey].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
+    [openedKey, solvedKey, revealedKey, hintKey, wrongKey, bwKey, awKeySeen, awKeyCert, celKey].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
     try{ Object.keys(localStorage).filter(k=>['advent_wg_','advent_sd_','advent_cw_','advent_qz_','advent_an_','advent_hm_','advent_cz_','advent_wa_','advent_mt_','advent_lk_','advent_mz_','advent_pz_','advent_df_','advent_st_','advent_mm_'].some(p=>k.startsWith(p + YEAR + '_'))).forEach(k=>localStorage.removeItem(k)); }catch(e){}
     Object.keys(memHints).forEach(k=> delete memHints[k]);
     resetArmed = false; b.textContent = '↺ Test zurücksetzen';
@@ -1670,7 +1671,7 @@ function openDoor(d){
       <form class="answerRow" id="answerForm"><input type="text" id="answerInput" autocomplete="off" placeholder="Antwort eintippen"><button type="submit" class="pill primary">Prüfen</button></form>
       <p class="feedback" id="feedback" aria-live="polite"></p></div>`;
   if(type === 'question' && d.reward?.img) h += `<div id="rwMount"></div>`;
-  if(TF.includes('solution') && (d.solution||'').trim()) h += `<div class="section" id="solArea"></div>`;
+  if((TF.includes('solution') && (d.solution||'').trim()) || ((d.answer||'').trim() && type !== 'quiz')) h += `<div class="section" id="solArea"></div>`; /* revealAuto */
   h += `<div id="clueArea"></div>`;
   h += `<button type="button" class="pill bottomClose" id="bottomClose">Türchen schließen</button>`;
   modalContent.innerHTML = h;
@@ -1717,8 +1718,11 @@ function openDoor(d){
   };
   let confirmReveal = false;
   const solMode = d.solMode || 'hints';
+  /* revealAuto: Lösung aufdeckbar nach allen Tipps oder 3 falschen Versuchen */
+  const wrongN = ()=>{ try{ return +(JSON.parse(localStorage.getItem(wrongKey)||'{}')[d.day]||0); }catch(e){ return 0; } };
   const canReveal = ()=>{
     if(solMode === 'always') return true;
+    return (hints.length > 0 && getHintCount(d.day) >= hints.length) || wrongN() >= 3;
     if(solMode === 'hints') return getHintCount(d.day) >= hints.length;
     if(solMode === 'nextday'){ const now = new Date(), m = now.getMonth()+1; return previewMode || (m === CALENDAR_MONTH && now.getDate() > d.day) || m < 3; }
     return false;
@@ -1727,9 +1731,9 @@ function openDoor(d){
   const drawSolution = ()=>{
     const area = document.getElementById('solArea'); if(!area) return;
     if(isSolved(d.day) || isRevealed(d.day)){
-      area.innerHTML = `<h3>Lösung</h3><div class="solutionBox">${esc(d.solution)}</div>`;
+      area.innerHTML = `<h3>Lösung</h3><div class="solutionBox">${(d.solution||'').trim() ? esc(d.solution) : 'Die richtige Antwort lautet: <b>' + esc(String(d.answer||'').split('|')[0].trim()) + '</b>'}</div>`;
     } else if(!canReveal()){
-      area.innerHTML = `<p class="lockNote" style="margin:0">${LOCK_SOL[solMode]}</p>`;
+      area.innerHTML = `<p class="lockNote" style="margin:0">${hints.length ? '🔒 Die Lösung kannst du aufdecken, sobald du alle Tipps angesehen hast oder 3 Mal falsch geraten hast.' : '🔒 Die Lösung kannst du aufdecken, wenn du 3 Mal falsch geraten hast.'}</p>`;
     } else {
       area.innerHTML = `<button type="button" class="pill" id="revealBtn">${confirmReveal ? 'Wirklich aufdecken? Zum Bestätigen nochmal drücken' : '🔓 Lösung zeigen'}</button>`;
       document.getElementById('revealBtn').addEventListener('click', ()=>{
@@ -1777,7 +1781,9 @@ function openDoor(d){
         drawSolution(); drawClue(); render();
         if(type === 'whoami') mountWhoAmI(document.getElementById('xMount'), d);
       } else {
-        fb.innerHTML = rw ? '<span style="font-size:30px; vertical-align:middle">👎</span> Leider falsch. Versuch es nochmal!' : (hints.length ? 'Leider nicht. Versuch es nochmal oder hol dir einen Tipp.' : 'Leider nicht. Versuch es nochmal.') /* tippsAlle */; fb.className='feedback bad';
+        let wn = 0; try{ const o = JSON.parse(localStorage.getItem(wrongKey)||'{}'); wn = o[d.day] = (+o[d.day]||0) + 1; localStorage.setItem(wrongKey, JSON.stringify(o)); }catch(e){}
+        fb.innerHTML = wn >= 3 && !isRevealed(d.day) ? 'Leider nicht. Du kannst dir jetzt unten die Lösung anzeigen lassen.' : rw ? '<span style="font-size:30px; vertical-align:middle">👎</span> Leider falsch. Versuch es nochmal!' : (hints.length ? 'Leider nicht. Versuch es nochmal oder hol dir einen Tipp.' : 'Leider nicht. Versuch es nochmal.') /* tippsAlle */; fb.className='feedback bad';
+        drawSolution();
       }
     });
   }
@@ -2217,7 +2223,7 @@ function mountCrossword(el, d, onProgress){
     cq && cq.classList.toggle('on', !!act);
     const done = solved();
     if(done) msg.textContent = C.marks.length ? '🎉 Kreuzworträtsel gelöst! Übertrage jetzt die Buchstaben aus den Kreisen (1, 2, 3 …) in die Kästchen für das Lösungswort.' : '🎉 Kreuzworträtsel gelöst!';
-    if(onProgress) onProgress(done);
+    if(onProgress) onProgress(done || !!el.__cwSolOk);
   };
   /* cwSolIn: Lösungswort selbst eintragen, wie auf Papier */
   (()=>{
@@ -2234,6 +2240,7 @@ function mountCrossword(el, d, onProgress){
       sMsg.textContent = !full ? '' : ok ? '✓ Das Lösungswort stimmt!' : 'Das Lösungswort stimmt noch nicht. Schau noch einmal in die Kreise.';
       sMsg.classList.toggle('ok', ok);
       const ans = document.getElementById('answerInput');
+      el.__cwSolOk = ok; if(ok && onProgress) onProgress(true);
       if(ok && ans && !ans.value) ans.value = w;
     };
     window.__cwSolReset = ()=>{ sv = []; solIns.forEach(i=> i.value = ''); lsSetJSON(sKey, sv); evalSol(); };
@@ -3481,6 +3488,7 @@ function clearDayProgress(day){
   try{
     [solvedKey, revealedKey, celKey].forEach(k=>{ const a = lsList(k).filter(x=>x!==day); localStorage.setItem(k, JSON.stringify(a)); });
     const h = JSON.parse(localStorage.getItem(hintKey)||'{}'); delete h[day]; localStorage.setItem(hintKey, JSON.stringify(h));
+    const wr = JSON.parse(localStorage.getItem(wrongKey)||'{}'); delete wr[day]; localStorage.setItem(wrongKey, JSON.stringify(wr));
     delete memHints[day];
     Object.keys(localStorage).filter(k=>/^advent_[a-z]{2}_/.test(k) && k.endsWith('_' + YEAR + '_' + day)).forEach(k=>localStorage.removeItem(k));
   }catch(e){}
@@ -3768,10 +3776,10 @@ function openEditForm(idx){
         <label class="check"><input type="checkbox" id="f_gridLock"> Antwortfeld erst freigeben, wenn das Rätsel im Türchen gelöst ist</label>
       </div>
       <div class="fsec" data-f="solution">
-        <label for="f_solution">Lösung (Erklärung, per Knopf aufdeckbar)</label>
+        <label for="f_solution">Erklärung zur Lösung (freiwillig – bleibt es leer, wird einfach die richtige Antwort gezeigt)</label>
         <textarea id="f_solution">${esc(d.solution||'')}</textarea>
-        <label for="f_solMode">Wann darf man sich die Lösung anzeigen lassen?</label>
-        <select id="f_solMode">
+        <label for="f_solMode" hidden>Wann darf man sich die Lösung anzeigen lassen?</label>
+        <select id="f_solMode" hidden>
           <option value="always">jederzeit</option>
           <option value="hints">erst wenn alle Tipps angesehen wurden</option>
           <option value="solved">nie – erst nach dem Lösen</option>
